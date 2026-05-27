@@ -1,15 +1,18 @@
 import { useState } from "react";
+import { FaUpload, FaCode, FaProjectDiagram } from "react-icons/fa";
+
 import API from "../services/api";
 
 function Upload() {
 
     const [file, setFile] = useState(null);
     const [result, setResult] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     const uploadFile = async () => {
 
         if (!file) {
-            alert("Please select a file");
+            alert("Please select a source code file");
             return;
         }
 
@@ -19,55 +22,84 @@ function Upload() {
 
         try {
 
+            setLoading(true);
+
             const response = await API.post(
                 "/analyze",
                 formData
             );
-
             setResult(response.data);
 
         } catch (error) {
 
             console.error(error);
+            alert("Analysis failed");
 
-            alert("Backend connection failed");
+        } finally {
+
+            setLoading(false);
         }
     };
 
     return (
-        <div style={{ padding: "20px" }}>
+        <div className="upload-card">
 
-            <h1>Software Analysis Tool</h1>
+            <div className="upload-header">
+                <FaCode className="header-icon" />
+                <h2>Analyze Source Code</h2>
+            </div>
 
-            <input
-                type="file"
-                onChange={(e) => setFile(e.target.files[0])}
-            />
+            <div className="upload-box">
 
-            <br /><br />
+                <input
+                    type="file"
+                    onChange={(e) => setFile(e.target.files[0])}
+                />
 
-            <button onClick={uploadFile}>
-                Analyze
-            </button>
+                <button
+                    className="analyze-btn"
+                    onClick={uploadFile}
+                >
+                    <FaUpload />
+                    {loading ? " Analyzing..." : " Analyze File"}
+                </button>
+
+            </div>
 
             {result && (
-                <div>
+                <div className="results-section">
 
-                    <h2>Dependencies</h2>
+                    <div className="result-card">
 
-                    <ul>
-                        {result.dependencies.map((dep, index) => (
-                            <li key={index}>{dep}</li>
-                        ))}
-                    </ul>
+                        <div className="result-title">
+                            <FaProjectDiagram />
+                            <h3>Dependencies</h3>
+                        </div>
 
-                    <h2>Impact Analysis</h2>
+                        <ul>
+                            {result.dependencies.map((dep, index) => (
+                                <li key={index}>{dep}</li>
+                            ))}
+                        </ul>
 
-                    <p>
-                        Total Dependencies:
-                        {" "}
-                        {result.impact.total_dependencies}
-                    </p>
+                    </div>
+
+                    <div className="result-card">
+
+                        <div className="result-title">
+                            <FaCode />
+                            <h3>Impact Analysis</h3>
+                        </div>
+
+                        <p>
+                            Total Dependencies:
+                            <strong>
+                                {" "}
+                                {result.impact.total_dependencies}
+                            </strong>
+                        </p>
+
+                    </div>
 
                 </div>
             )}
